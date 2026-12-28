@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://petits-outils-fr.github.io/sitemap.xml

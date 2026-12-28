@@ -1,6 +1,6 @@
 """Construit les pages du site. Lancer : python3 build.py"""
-import html, pathlib
-BASE='https://petits-outils-fr.github.io/petit-outils/'
+import html, json, pathlib
+BASE='https://petits-outils-fr.github.io/'
 R=pathlib.Path(__file__).parent; e=html.escape
 P=[
 ('annonce','verifier-annonce-occasion','Vérifier une annonce de moto ou voiture d’occasion','Colle le texte d’une annonce de moto ou de voiture : alertes, informations manquantes, frais à prévoir et questions à poser au vendeur.',
@@ -35,36 +35,78 @@ P=[
  [('Comment décrire un défaut ?','Sois précis : « rayure de 10 cm à gauche de la fenêtre » est plus utile que « mur usé ». Prends une photo datée.'),
   ('Est-ce un document officiel ?','Non, c’est une liste pour ne rien oublier. L’état des lieux signé par les deux parties reste le document qui compte.')]),
 ]
-def head(t,d,url):
-    return f'''<!DOCTYPE html>
+R1,R2,W,K,Y,G,B='#d0263a','#96152a','#ffffff','#2a1013','#ffb300','#1f8a70','#3f7fd0'
+def ic(x): return f'<svg viewBox="0 0 64 64" aria-hidden="true">{x}</svg>'
+I={
+'annonce':ic(f'<rect x="8" y="6" width="36" height="46" rx="5" fill="{W}" stroke="{K}" stroke-width="3"/><rect x="14" y="13" width="24" height="13" rx="2" fill="{Y}"/><path d="M14 33h20M14 40h12" stroke="{K}" stroke-width="3"/><circle cx="41" cy="40" r="11" fill="#cfe6ff" stroke="{R1}" stroke-width="5"/><path d="M49 48l9 10" stroke="{R2}" stroke-width="7" stroke-linecap="round"/>'),
+'cout':ic(f'<path d="M6 40l6-14q2-5 8-5h22q5 0 8 5l7 9q3 2 3 6v5H6z" fill="{R1}"/><path d="M17 34l4-8h10v8zM35 26h8l6 8H35z" fill="#cfe6ff"/><circle cx="19" cy="46" r="7" fill="{K}"/><circle cx="46" cy="46" r="7" fill="{K}"/><circle cx="19" cy="46" r="3" fill="{W}"/><circle cx="46" cy="46" r="3" fill="{W}"/>'),
+'plancher':ic(f'<path d="M7 9h25l26 26-22 22L7 32z" fill="{G}" stroke="{K}" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="20" r="4.500" fill="{W}"/><path d="M29 32l10 10M35 27l10 10" stroke="{W}" stroke-width="4" stroke-linecap="round"/>'),
+'vendre':ic(f'<rect x="8" y="10" width="38" height="46" rx="5" fill="{W}" stroke="{K}" stroke-width="3"/><path d="M16 22h22M16 31h16M16 40h10" stroke="{K}" stroke-width="3"/><path d="M30 46l3-10 19-22 8 7-19 22z" fill="{Y}" stroke="{K}" stroke-width="3" stroke-linejoin="round"/>'),
+'marge':ic(f'<rect x="8" y="36" width="12" height="20" fill="{B}"/><rect x="26" y="24" width="12" height="32" fill="{G}"/><rect x="44" y="10" width="12" height="46" fill="{R1}"/><path d="M5 57h54" stroke="{K}" stroke-width="4" stroke-linecap="round"/>'),
+'abos':ic(f'<rect x="7" y="11" width="50" height="46" rx="6" fill="{W}" stroke="{K}" stroke-width="3"/><path d="M7 17q0-6 6-6h38q6 0 6 6v8H7z" fill="{R1}"/><path d="M20 6v10M44 6v10" stroke="{K}" stroke-width="4" stroke-linecap="round"/><path d="M22 41a10 10 0 0 1 18-5M42 41a10 10 0 0 1-18 5" fill="none" stroke="{G}" stroke-width="4"/><path d="M41 29v8h-8M23 53v-8h8" fill="none" stroke="{G}" stroke-width="4"/>'),
+'depenses':ic(f'<circle cx="32" cy="33" r="25" fill="{Y}" stroke="{K}" stroke-width="3"/><path d="M32 33V8a25 25 0 0 1 22 37z" fill="{R1}" stroke="{K}" stroke-width="3" stroke-linejoin="round"/><path d="M32 33l22 12a25 25 0 0 1-44 0z" fill="{B}" stroke="{K}" stroke-width="3" stroke-linejoin="round"/>'),
+'trip':ic(f'<circle cx="14" cy="45" r="10" fill="none" stroke="{K}" stroke-width="5"/><circle cx="50" cy="45" r="10" fill="none" stroke="{K}" stroke-width="5"/><path d="M14 45l10-14h16l-8 14z" fill="{R1}"/><path d="M12 26h12l6 6h12l-4-14h7" fill="none" stroke="{K}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M40 20l10 25" stroke="{K}" stroke-width="4"/><path d="M8 25h16l5 7H14z" fill="{R2}"/>'),
+'emploi':ic(f'<path d="M32 10v44M20 56h24" stroke="{K}" stroke-width="4" stroke-linecap="round"/><path d="M10 20l44-6" stroke="{K}" stroke-width="4" stroke-linecap="round"/><path d="M2 38l9-18 9 18zM44 32l9-18 9 18z" fill="none" stroke="{K}" stroke-width="2"/><path d="M1 38h20a10 9 0 0 1-20 0z" fill="{R1}"/><path d="M43 32h20a10 9 0 0 1-20 0z" fill="{G}"/>'),
+'lieux':ic(f'<path d="M8 30L32 9l24 21v27H8z" fill="{W}" stroke="{K}" stroke-width="3" stroke-linejoin="round"/><path d="M3 32L32 6l29 26" fill="none" stroke="{R1}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 41l8 8 16-17" fill="none" stroke="{G}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'),
+}
+LOGO=f'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 12V8q0-3 3-3h8q3 0 3 3v4" fill="none" stroke="{K}" stroke-width="4"/><rect x="3" y="11" width="34" height="24" rx="5" fill="{R1}"/><rect x="3" y="20" width="34" height="4" fill="{R2}"/><rect x="16" y="17" width="8" height="10" rx="2" fill="{W}"/></svg>'
+HERO=f"""<svg viewBox="0 0 560 470" role="img" aria-label="Une boîte à outils rouge ouverte, d’où sortent une annonce sous une loupe, une calculatrice, une clé et une étiquette de prix">
+<ellipse cx="285" cy="440" rx="235" ry="20" fill="#d99f10"/>
+<g transform="rotate(-10 150 190)"><rect x="78" y="70" width="150" height="220" rx="12" fill="{W}"/><rect x="94" y="88" width="118" height="78" rx="6" fill="#bfe0ff"/><path d="M94 166v-18l30-22 26 18 24-28 38 32v18z" fill="{G}"/><g fill="none" stroke="{K}" stroke-width="7"><circle cx="130" cy="150" r="11"/><circle cx="178" cy="150" r="11"/><path d="M130 150l14-20h22l12 20M160 122h12"/></g><path d="M94 186h96M94 206h112M94 226h70" stroke="#c9b3b6" stroke-width="9" stroke-linecap="round"/></g>
+<g transform="rotate(8 410 200)"><rect x="352" y="96" width="122" height="210" rx="14" fill="{K}"/><rect x="368" y="114" width="90" height="40" rx="5" fill="#c9efdf"/><text x="449" y="144" text-anchor="end" font-family="monospace" font-size="27" font-weight="700" fill="{K}">78 €</text>{''.join(f'<rect x="{368+c*32}" y="{170+r*32}" width="25" height="24" rx="5" fill="{Y if c==2 else W}"/>' for r in range(3) for c in range(3))}</g>
+<path d="M284 330V150" stroke="#8795a5" stroke-width="26"/><path d="M296 330V150" stroke="#6d7b8b" stroke-width="7"/><path d="M247 62q-20 22-12 52 8 28 36 40h32q26-12 34-40 8-30-14-52l-4 46-32 16-32-16z" fill="#8795a5"/><path d="M337 112q8-28-14-50l-4 46-32 16v30h16q26-12 34-42z" fill="#6d7b8b"/>
+<circle cx="205" cy="236" r="46" fill="#e8f5ff" fill-opacity=".72" stroke="{R2}" stroke-width="15"/><path d="M181 218q8-14 24-16" stroke="{W}" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M237 270l40 46" stroke="{R2}" stroke-width="20" stroke-linecap="round"/>
+<path d="M196 300v-16q0-14 14-14h150q14 0 14 14v16" fill="none" stroke="{K}" stroke-width="0"/>
+<path d="M62 296h446l-18 132q-2 14-16 14H96q-14 0-16-14z" fill="{R1}"/><path d="M285 296h223l-18 132q-2 14-16 14H285z" fill="#b91d31"/>
+<rect x="46" y="284" width="478" height="34" rx="10" fill="{R2}"/><rect x="46" y="284" width="478" height="9" rx="4" fill="#e4586a"/>
+<rect x="250" y="300" width="70" height="54" rx="9" fill="{W}"/><rect x="250" y="336" width="70" height="18" rx="8" fill="#e3d5d7"/><path d="M269 326l11 11 21-22" fill="none" stroke="{G}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="rotate(14 452 352)"><path d="M420 318l22-20 50 0q8 0 8 8v74q0 8-8 8h-64q-8 0-8-8z" fill="{Y}"/><circle cx="446" cy="318" r="7" fill="{R2}"/><text x="460" y="364" text-anchor="middle" font-family="sans-serif" font-size="30" font-weight="800" fill="{K}">40€</text></g>
+</svg>"""
+CATS=[('acheter','Avant d’acheter',['annonce','cout']),('vendre','Pour vendre',['vendre','plancher','marge']),('compter','Pour compter',['abos','depenses','emploi']),('partir','Pour partir ou déménager',['trip','lieux'])]
+BY={p[0]:p for p in P}
+def head(t,d,url,ld=''):
+    return f"""<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(t)}</title><meta name="description" content="{e(d)}"><link rel="canonical" href="{BASE}{url}">
-<meta property="og:title" content="{e(t)}"><meta property="og:description" content="{e(d)}">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c8202f'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css"></head><body>
-'''
-foot='<footer class="wrap"><a href="./">Tous les outils</a> · <a href="mentions.html">Mentions et vie privée</a></footer>'
+<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Petits outils"><meta property="og:url" content="{BASE}{url}">
+<meta property="og:title" content="{e(t)}"><meta property="og:description" content="{e(d)}"><meta property="og:image" content="{BASE}partage.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffd23f"><link rel="icon" href="icone.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">{ld}</head><body>
+<header class="wrap top"><a class="logo" href="./">{LOGO}Petits outils</a><nav aria-label="Rubriques">{''.join(f'<a href="./#{c}">{n}</a>' for c,n in (('acheter','Acheter'),('vendre','Vendre'),('compter','Compter'),('partir','Partir')))}</nav></header>
+"""
+foot='<footer class="wrap"><a href="./">Tous les outils</a><a href="mentions.html">Mentions et vie privée</a></footer>'
+def card(p): return f'<li><a href="{p[1]}.html">{I[p[0]]}<span style="margin:0;color:inherit"><b>{e(p[2])}</b><span>{e(p[3])}</span></span></a></li>'
+def ld(o): return '<script type="application/ld+json">'+json.dumps(o,ensure_ascii=False).replace('<','\\u003c')+'</script>'
 for i,s,t,d,qs in P:
-    links=''.join(f'<li><a href="{x[1]}.html">{e(x[2])}</a></li>' for x in P if x[0]!=i)
-    (R/f'{s}.html').write_text(head(t,d,s+'.html')+f'''<div class="wrap"><header><a class="home" href="./">Petits outils</a><h1>{e(t)}</h1><p>{e(d)}</p></header>
-<main data-tool="{i}"><div class="cols"><form id="form"></form><div id="out" aria-live="polite"></div></div>
-<div class="acts"><button id="copy" type="button">Copier le résultat</button><button id="clear" type="button">Vider</button><button id="ex" type="button">Remettre l’exemple</button></div>
-<p class="note">Les valeurs de départ sont des exemples. Tes saisies restent dans ton navigateur.</p>
-<noscript><p>Cet outil a besoin de JavaScript.</p></noscript></main>
-<section>{''.join(f'<h2>{e(q)}</h2><p>{e(a)}</p>' for q,a in qs)}</section>
-<nav><h2>Autres outils gratuits</h2><ul>{links}</ul></nav></div>{foot}
+    cat=next(c for c in CATS if i in c[2]); rel=[x for x in cat[2] if x!=i]; rel+=[x for x in ('annonce','depenses','cout','emploi') if x!=i and x not in rel]
+    j=ld({'@context':'https://schema.org','@type':'WebApplication','name':t,'description':d,'url':BASE+s+'.html','inLanguage':'fr','applicationCategory':'UtilitiesApplication','operatingSystem':'Tous','offers':{'@type':'Offer','price':'0','priceCurrency':'EUR'}})
+    (R/f'{s}.html').write_text(head(t,d,s+'.html',j)+f"""<main class="wrap"><div class="page"><div><h1>{e(t)}</h1><p>{e(d)}</p></div>{I[i]}</div>
+<div class="tool" data-tool="{i}"><div class="cols"><form id="form"></form><div id="out" aria-live="polite"></div></div>
+<div class="acts"><button class="btn" id="share" type="button">Partager ce résultat</button><button class="btn two" id="copy" type="button">Copier le texte</button><button class="btn two" id="clear" type="button">Vider</button><button class="btn two" id="ex" type="button">Remettre l’exemple</button></div>
+<p class="note">Les valeurs de départ sont des exemples. Rien n’est envoyé : tes saisies restent dans ton navigateur. Si tu partages un résultat, le lien contient ce que tu as écrit.</p>
+<noscript><p>Cet outil a besoin de JavaScript.</p></noscript></div></main>
+<div class="band"><div class="wrap"><div class="text">{''.join(f'<section><h2>{e(q)}</h2><p>{e(a)}</p></section>' for q,a in qs)}</div>
+<div class="more"><h2>Continuer avec</h2><ul class="list">{''.join(card(BY[x]) for x in rel[:3])}</ul></div></div></div>{foot}
 <script src="app.js"></script></body></html>
-''')
-T='Petits outils gratuits pour acheter, vendre et compter';D='Dix petits outils gratuits en français : vérifier une annonce, calculer une marge, partager des dépenses, comparer deux emplois. Sans inscription.'
-(R/'index.html').write_text(head(T,D,'')+f'''<div class="wrap"><header><h1>{T}</h1><p>Dix outils simples, sans inscription. Choisis, remplis, lis le résultat.</p></header>
-<ul class="list">{''.join(f'<li><a href="{s}.html"><b>{e(t)}</b><span>{e(d)}</span></a></li>' for _,s,t,d,_ in P)}</ul></div>{foot}</body></html>
-''')
-(R/'mentions.html').write_text(head('Mentions et vie privée – Petits outils','Éditeur, hébergeur et données du site Petits outils.','mentions.html')+f'''<div class="wrap"><header><a class="home" href="./">Petits outils</a><h1>Mentions et vie privée</h1></header><main>
-<h2>Éditeur</h2><p>Site personnel, gratuit et sans vente. Contact : <a href="https://github.com/petits-outils-fr/petit-outils/issues">page de contact sur GitHub</a>. N’y écris rien de confidentiel, elle est publique.</p>
+""")
+T='Petits outils gratuits pour acheter, vendre et compter';D='Dix outils gratuits en français : vérifier une annonce d’occasion, calculer une marge, partager des dépenses, comparer deux emplois. Sans inscription.'
+FAQ=[('Est-ce vraiment gratuit ?','Oui. Les dix outils sont gratuits et sans inscription.'),('Que deviennent mes informations ?','Elles restent dans ton navigateur. Le site ne les reçoit pas. Seule exception : si tu partages un résultat, le lien contient tes saisies.'),('Puis-je faire confiance aux résultats ?','Les calculs sont simples et dépendent de ce que tu saisis. Pour une décision importante, vérifie les montants et demande l’avis d’un professionnel.'),('Ça marche sur téléphone ?','Oui, dans le navigateur, sans rien installer.')]
+(R/'index.html').write_text(head(T,D,'',ld({'@context':'https://schema.org','@type':'WebSite','name':'Petits outils','url':BASE,'inLanguage':'fr'}))+f"""<main><div class="wrap hero"><div><h1>Le bon calcul avant d’acheter, de vendre ou de partir</h1><p>Dix outils gratuits qui donnent une réponse claire en une minute.</p><a class="btn" href="verifier-annonce-occasion.html">Vérifier une annonce</a><a class="btn two" href="#outils">Voir les outils</a></div>{HERO}</div>
+<div class="band" id="outils"><div class="wrap"><div class="find"><h2>De quoi as-tu besoin ?</h2><label for="q">Chercher un outil<input id="q" type="search" placeholder="moto, prix, voyage…" autocomplete="off"></label></div><p id="none" hidden>Aucun outil ne correspond. Essaie un mot plus court.</p>
+{''.join(f'<section class="cat" id="{c}"><h3>{e(n)}</h3><ul class="list">{"".join(card(BY[x]) for x in l)}</ul></section>' for c,n,l in CATS)}</div></div>
+<div class="wrap" style="padding-block:clamp(34px,5vw,60px)"><h2>Simple, du début à la fin</h2><ul class="steps"><li><b>Choisis</b>Un outil pour une question. Pas de menu compliqué.</li><li><b>Remplis</b>Un exemple est déjà affiché. Remplace-le par tes chiffres.</li><li><b>Partage</b>Envoie le résultat à tes amis ou au vendeur, avec un simple lien.</li></ul></div>
+<div class="band"><div class="wrap faq"><h2>Questions fréquentes</h2><div>{''.join(f'<details{" open" if k==0 else ""}><summary>{e(q)}</summary><p>{e(a)}</p></details>' for k,(q,a) in enumerate(FAQ))}</div></div></div></main>{foot}
+<script>{{const q=document.getElementById('q'),n=s=>s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');q.oninput=()=>{{const v=n(q.value.trim());let any=false;for(const c of document.querySelectorAll('.cat')){{let s=false;for(const l of c.querySelectorAll('li')){{l.hidden=!n(l.textContent).includes(v);s=s||!l.hidden}}c.hidden=!s;any=any||s}}document.getElementById('none').hidden=any}}}}</script></body></html>
+""")
+(R/'mentions.html').write_text(head('Mentions et vie privée – Petits outils','Éditeur, hébergeur et données du site Petits outils.','mentions.html')+f"""<main class="band"><div class="wrap doc"><h1 style="margin-bottom:26px">Mentions et vie privée</h1>
+<h2>Éditeur</h2><p>Site personnel, gratuit et sans vente. Contact : <a href="https://github.com/petits-outils-fr/petits-outils-fr.github.io/issues">page de contact sur GitHub</a>. N’y écris rien de confidentiel, elle est publique.</p>
 <h2>Hébergeur</h2><p>GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. GitHub peut enregistrer l’adresse IP des visiteurs pour la sécurité.</p>
-<h2>Tes données</h2><p>Ce que tu écris dans les outils reste dans ton navigateur et n’est envoyé nulle part. Le site ne dépose pas de cookie.</p>
-<h2>Limites</h2><p>Les résultats sont des aides au calcul. Ils ne remplacent pas l’avis d’un professionnel.</p></main></div>{foot}</body></html>
-''')
+<h2>Tes données</h2><p>Ce que tu écris reste dans ton navigateur. Si tu partages un résultat, le lien contient tes saisies et toute personne qui le reçoit peut les lire. Le site ne dépose pas de cookie.</p>
+<h2>Limites</h2><p>Les résultats sont des aides au calcul. Ils ne remplacent pas l’avis d’un professionnel.</p></div></main>{foot}</body></html>
+""")
+(R/'404.html').write_text(head('Page introuvable – Petits outils','Cette page n’existe pas.','404.html').replace('href="./','href="/').replace('href="style.css"','href="/style.css"').replace('href="icone.svg"','href="/icone.svg"').replace('<link rel="canonical"','<meta name="robots" content="noindex"><link rel="canonical"')+'<main class="wrap" style="padding-block:60px"><h1>Cette page n’existe pas</h1><p style="margin:16px 0 24px">L’adresse a peut-être changé.</p><a class="btn" href="/">Voir les outils</a></main></body></html>\n')
+(R/'icone.svg').write_text(LOGO.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))
 urls=['']+[p[1]+'.html' for p in P]
 (R/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{BASE}{u}</loc></url>' for u in urls)+'</urlset>\n')
+(R/'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n')
 (R/'.nojekyll').write_text('')
+(R/'partage-source.html').write_text(f'<!DOCTYPE html><meta charset="utf-8"><link rel="stylesheet" href="style.css"><style>:root{{color-scheme:light}}body{{width:1200px;height:630px;display:grid;grid-template-columns:600px 520px;align-items:center;gap:20px;padding:0 30px 0 50px}}h1{{font-size:62px}}</style><div><p style="font-weight:800;font-size:30px;margin-bottom:18px">Petits outils</p><h1>Le bon calcul avant d’acheter, de vendre ou de partir</h1></div>{HERO}')

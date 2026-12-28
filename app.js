@@ -69,6 +69,7 @@ const T=[
 
 const id=document.querySelector('[data-tool]').dataset.tool,t=T.find(x=>x.id===id),KEY='petits-outils-'+id;
 let V={...t.x};try{V={...V,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+try{const m=location.hash.match(/^#r=(.+)$/);if(m){const d=JSON.parse(decodeURIComponent(m[1]));for(const [f] of t.f)if(typeof d[f]==='string'||typeof d[f]==='number')V[f]=String(d[f]).slice(0,5000);history.replaceState(null,'',location.pathname)}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(V))}catch{}};
 const calc=()=>{$('out').innerHTML=t.r(V)};
 function draw(){
@@ -77,6 +78,9 @@ $('form').onsubmit=e=>e.preventDefault();
 $('form').oninput=e=>{const f=e.target.dataset.f;if(f){V[f]=e.target.value;calc();save()}};
 $('clear').onclick=()=>{for(const [f,,k] of t.f)V[f]=Array.isArray(k)?k[0]:'';draw();save()};
 $('ex').onclick=()=>{V={...t.x};draw();save()};
-$('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(t.nm+'\n\n'+$('out').innerText);b.textContent='Copié'}catch{b.textContent='Copie refusée : sélectionne le texte'}setTimeout(()=>b.textContent='Copier le résultat',1800)};
+$('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(t.nm+'\n\n'+$('out').innerText);b.textContent='Copié'}catch{b.textContent='Copie refusée : sélectionne le texte'}setTimeout(()=>b.textContent='Copier le texte',1800)};
+$('share').onclick=async e=>{const b=e.currentTarget,o=b.textContent,d={};for(const [f] of t.f)d[f]=V[f];
+ const url=location.origin+location.pathname+'#r='+encodeURIComponent(JSON.stringify(d));
+ try{if(navigator.share)await navigator.share({title:document.title,url});else{await navigator.clipboard.writeText(url);b.textContent='Lien copié';setTimeout(()=>b.textContent=o,1800)}}catch(x){if(x.name!=='AbortError'){b.textContent='Partage impossible ici';setTimeout(()=>b.textContent=o,1800)}}};
 draw();
 }
