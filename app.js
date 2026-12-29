@@ -46,7 +46,48 @@ function depenses(v){
  for(let g=0;g<200;g++){b.sort((a,c)=>a.s-c.s);const d=b[0],c=b.at(-1),m=Math.min(-d.s,c.s);if(m<=0)break;T.push([d.x,c.x,m]);d.s+=m;c.s-=m}
  return big(eu(tot/k.length/100))+'<p>par personne</p><h3>Qui rembourse qui</h3>'+(T.length?T.map(([a,c,m])=>row(a+' verse à '+c,eu(m/100))).join(''):'<p>Tout le monde est à égalité.</p>')+'<h3>Déjà payé</h3>'+k.map(x=>row(x,eu(p[x]))).join('')}
 
+// ---- outils à partager ----
+const day=86400000,iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const pd=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');if(!m)return null;const d=new Date(+m[1],m[2]-1,+m[3]);return d.getMonth()===m[2]-1?d:null};
+const now=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())},add=(d,k)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+k);
+const gap=(a,b)=>Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/day);
+const fr=(d,o={weekday:'long',day:'numeric',month:'long'})=>d.toLocaleDateString('fr-FR',o).replace(/\b1 (?=[a-zéû])/,'1er '),lg={day:'numeric',month:'long',year:'numeric'},nb=x=>x.toLocaleString('fr-FR'),pl=(x,w)=>`${nb(x)} ${w}${x>1?'s':''}`;
+const dur=h=>{let m=Math.round(h*60);const a=Math.floor(m/60);m%=60;return a?`${nb(a)} h${m?' '+String(m).padStart(2,'0'):''}`:`${m} min`};
+function feries(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),q=h+l-7*m+114,P=new Date(y,Math.floor(q/31)-1,q%31+1);
+ return new Set([[0,1],[4,1],[4,8],[6,14],[7,15],[10,1],[10,11],[11,25]].map(([m,d])=>iso(new Date(y,m,d))).concat([1,39,50].map(k=>iso(add(P,k)))))}
+function conges(v){
+ const y=+v.y,N=Math.min(60,Math.max(0,Math.floor(n(v.n)))),Z=v.m==='Longues vacances',M=Z?15:4,Q=Z?9:4,F=feries(y);if(!N)return '<p>Indique le nombre de jours à poser.</p>';
+ const D=[];for(let d=new Date(y,0,1);d.getFullYear()===y;d=add(d,1))D.push(d);
+ const off=D.map(d=>d.getDay()%6===0||F.has(iso(d))),L=D.length,t0=now(),W=D.map(()=>[]);
+ for(let i=0;i<L;i++){if(i&&off[i-1]||D[i]<t0)continue;let c=0;for(let e=i;e<L;e++){if(!off[e])c++;if(c>M)break;if(c&&e-i+1>=Q&&(e===L-1||!off[e+1]))W[i].push([e,c])}}
+ const f=Array.from({length:L+3},()=>new Array(N+1).fill(0)),B=Array.from({length:L+3},()=>new Array(N+1).fill(null));
+ for(let i=L-1;i>=0;i--)for(let k=0;k<=N;k++){f[i][k]=f[i+1][k];for(const w of W[i])if(w[1]<=k){const x=w[0]-i+1-w[1]*.001+f[w[0]+2][k-w[1]];if(x>f[i][k]+1e-9){f[i][k]=x;B[i][k]=w}}}
+ const R=[];let i=0,k=N;while(i<L){const w=B[i][k];if(w){R.push([i,w[0],w[1]]);k-=w[1];i=w[0]+2}else i++}
+ if(!R.length)return '<p>Pas assez de jours pour ce choix. Ajoute des jours ou choisis « Plusieurs ponts ».</p>';
+ const tot=R.reduce((s,x)=>s+x[1]-x[0]+1,0),used=N-k;R.sort((a,b)=>(b[1]-b[0]+1)/b[2]-(a[1]-a[0]+1)/a[2]);
+ return big(pl(tot,'jour')+' de repos','ok')+`<p>avec ${pl(used,'jour')} posé${used>1?'s':''} en ${y}, week-ends et jours fériés compris</p><h3>Quand poser, du plus rentable au moins rentable</h3>`+R.map(([a,b,c])=>row(`Du ${fr(D[a],{day:'numeric',month:'long'})} au ${fr(D[b],{day:'numeric',month:'long'})} : poser ${D.slice(a,b+1).filter((d,q)=>!off[a+q]).map(d=>fr(d,{weekday:'short',day:'numeric'})).join(', ')}`,`${b-a+1} j pour ${c}`)).join('')+'<p class="note">Semaine du lundi au vendredi, jours fériés de métropole. Certaines entreprises font travailler le lundi de Pentecôte.</p>'}
+function equipes(v){const P=lines(v.l).map(x=>x[0]),k=Math.max(2,Math.floor(n(v.k))||2);if(P.length<k)return '<p>Il faut au moins une personne par équipe.</p>';
+ let s=Math.floor(n(v.s))||1;const rnd=()=>{s=s+0x6D2B79F5|0;let x=Math.imul(s^s>>>15,1|s);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296};
+ for(let i=P.length-1;i>0;i--){const q=Math.floor(rnd()*(i+1));[P[i],P[q]]=[P[q],P[i]]}
+ return Array.from({length:k},(_,i)=>`<h3>Équipe ${i+1}</h3><p class="big" style="font-size:24px">${P.filter((_,q)=>q%k===i).map(esc).join(', ')}</p>`).join('')+`<h3>Et pour l’addition…</h3><p>C’est ${esc(P[Math.floor(rnd()*P.length)])} qui invite.</p>`}
+const Y=new Date().getFullYear()+(new Date().getMonth()>10?1:0);
+
 const T=[
+{id:'conges',nm:'Ponts et congés',f:[['y','Année',[String(Y),String(Y+1)]],['n','Jours à poser'],['m','Je préfère',['Plusieurs ponts','Longues vacances'],]],x:{y:String(Y),n:10,m:'Plusieurs ponts'},r:conges},
+{id:'travail',nm:'Prix en heures de travail',f:[['p','Prix de l’achat (€)'],['s','Salaire net par mois (€)'],['h','Heures par semaine'],['o','Objet']],x:{p:1200,s:1600,h:35,o:'Nouveau téléphone'},
+ r:v=>{const H=n(v.h)*52/12,t=H?n(v.s)/H:0;if(!t)return '<p>Indique ton salaire et tes heures.</p>';const x=n(v.p)/t,j=x/(n(v.h)/5);return big(dur(x))+`<p>de travail pour : ${esc(v.o||'cet achat')}</p>`+row('En journées de travail',j.toLocaleString('fr-FR',{maximumFractionDigits:1}))+row('Tu gagnes par heure',eu(t))+row('Part de ton salaire du mois',Math.round(n(v.p)/n(v.s)*100)+' %')+'<p class="note">Avant d’acheter, demande-toi si l’objet vaut ce temps.</p>'}},
+{id:'direct',nm:'Salaire en direct',live:1,f:[['s','Salaire net par mois (€)'],['h','Heures par semaine'],['d','Début de journée','H:'],['f','Fin de journée','H:']],x:{s:1600,h:35,d:'09:00',f:'17:00'},
+ r:v=>{const m=t=>{const q=/^(\d\d):(\d\d)/.exec(t||'');return q?q[1]*60+ +q[2]:NaN},a=m(v.d),b=m(v.f),H=n(v.h)*52/12,t=H?n(v.s)/H:0,z=new Date(),c=z.getHours()*60+z.getMinutes()+z.getSeconds()/60;if(!t||!(b>a))return '<p>Indique ton salaire, puis une fin de journée après le début.</p>';
+  const g=n(v.h)/5*t,k=Math.min(1,Math.max(0,(c-a)/(b-a)));return `<p>Gagné aujourd’hui</p>`+big(eu(g*k),'ok')+`<div style="height:14px;border-radius:7px;background:var(--panel);margin:14px 0;overflow:hidden"><div style="height:100%;width:${(k*100).toFixed(2)}%;background:var(--btn)"></div></div>`+row('Journée complète',eu(g))+row('Par minute',eu(t/60))+row('Une pause de 10 minutes',eu(t/6))+`<p class="note">${k<=0?'Ta journée n’a pas commencé.':k>=1?'Ta journée est finie.':'Le compteur avance tout seul.'} Il compte cinq jours égaux par semaine.</p>`}},
+{id:'jours',nm:'Âge en jours',f:[['d','Date de naissance','D'],['p','Prénom']],x:{d:'2000-05-14',p:'Alex'},
+ r:v=>{const d=pd(v.d),t=now();if(!d||d>t)return '<p>Indique une date de naissance passée.</p>';const a=gap(d,t),K=(Math.floor(a/1000)+1)*1000,G=(Math.floor(a/10000)+1)*10000,D=add(d,K),E=add(d,G);let h=new Date(t.getFullYear(),d.getMonth(),d.getDate());if(h<t)h=new Date(t.getFullYear()+1,d.getMonth(),d.getDate());
+  return big(pl(a,'jour'))+`<p>${v.p?esc(v.p)+' a cet âge aujourd’hui':'C’est ton âge aujourd’hui'}</p><h3>À fêter</h3>`+row(`${nb(K)} jours`,fr(D,lg))+(G!==K?row(`${nb(G)} jours`,fr(E,lg)):'')+row('Prochain anniversaire',gap(t,h)?`dans ${pl(gap(t,h),'jour')}`:'aujourd’hui')+row('En semaines',nb(Math.floor(a/7)))+`<p class="note">Naissance : un ${esc(fr(d,{weekday:'long'}))}.</p>`}},
+{id:'defi',nm:'Défi épargne',f:[['g','Objectif (€)'],['m','Rythme',['Progressif','Inversé','Régulier']],['w','Nombre de semaines','w']],x:{g:1000,m:'Progressif',w:52},
+ r:v=>{const w=Math.min(520,Math.max(1,Math.floor(n(v.w)))),g=Math.round(n(v.g)*100);if(!g)return '<p>Indique un objectif.</p>';const S=w*(w+1)/2,c=i=>v.m==='Régulier'?Math.round(g*i/w):v.m==='Inversé'?Math.round(g*(S-(w-i)*(w-i+1)/2)/S):Math.round(g*i*(i+1)/2/S),a=i=>(c(i)-c(i-1))/100,s=[...new Set([1,2,3,4,Math.ceil(w/2),w-1,w])].filter(i=>i>0&&i<=w);
+  return big(eu(a(1)))+'<p>à mettre de côté la première semaine</p><h3>Les étapes</h3>'+s.map(i=>row('Semaine '+i,`${eu(a(i))} → ${eu(c(i)/100)}`)).join('')+row('Date d’arrivée',fr(add(now(),w*7),lg))+'<p class="note">Le montant après la flèche est le total déjà épargné. Mets l’argent sur un compte séparé.</p>'}},
+{id:'rebours',nm:'Compte à rebours',f:[['e','Événement','w'],['d','Date','D']],x:{e:'Week-end à la mer',d:iso(add(now(),120))},
+ r:v=>{const d=pd(v.d);if(!d)return '<p>Choisis une date.</p>';const k=gap(now(),d);if(k<0)return big(`J+${nb(-k)}`)+`<p>${esc(v.e||'Événement')} : c’était le ${esc(fr(d,lg))}.</p>`;let w=0;for(let i=1;i<=Math.min(k,5000);i++)if(add(now(),i).getDay()%6)w++;return big(k?`J-${nb(k)}`:'C’est aujourd’hui !','ok')+`<p>${esc(v.e||'Événement')}</p>`+row('Date',fr(d,{...lg,weekday:'long'}))+row('En semaines',(k/7).toLocaleString('fr-FR',{maximumFractionDigits:1}))+row('Dodos restants',nb(k))+row('Jours du lundi au vendredi',nb(w))}},
+{id:'equipes',nm:'Tirage d’équipes',btn:'Refaire le tirage',f:[['k','Nombre d’équipes','w'],['l','Participants, un par ligne','T'],['s','','X']],x:{k:2,l:'Alex\nSam\nLou\nNoé\nInès\nMax',s:7},r:equipes},
 {id:'annonce',nm:'Vérifier une annonce',d:'Moto ou voiture d’occasion : les alertes, les oublis et les questions à poser.',f:[['type','Véhicule',['Moto','Voiture']],['an','Année'],['km','Kilométrage'],['txt','Texte de l’annonce','T']],
  x:{type:'Moto',an:year-8,km:42000,txt:'Trail 700 en bon état, aucune panne. Petite chute à l’arrêt côté droit. Quelques factures, pneus neufs. Vendue en l’état, CT à faire. Urgent, départ à l’étranger.'},r:annonce},
 {id:'cout',nm:'Coût réel d’un véhicule',d:'Ce qu’il te coûte vraiment par mois, revente comprise.',f:[['a','Prix d’achat (€)'],['r','Revente estimée (€)'],['y','Années de garde'],['k','Km par an'],['c','Litres aux 100 km'],['p','Prix du litre (€)'],['s','Assurance par an (€)'],['e','Entretien par an (€)']],x:{a:7000,r:5000,y:3,k:8000,c:4.5,p:1.8,s:600,e:500},
@@ -73,14 +114,16 @@ try{const m=location.hash.match(/^#r=(.+)$/);if(m){const d=JSON.parse(decodeURIC
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(V))}catch{}};
 const calc=()=>{$('out').innerHTML=t.r(V)};
 function draw(){
- $('form').innerHTML=t.f.map(([f,l,k])=>{const i=`${id}-${f}`,val=esc(V[f]??'');return `<label class="${k==='T'||k==='w'?'w':''}" for="${i}">${esc(l)}`+(Array.isArray(k)?`<select id="${i}" data-f="${f}">${k.map(o=>`<option${esc(o)===val?' selected':''}>${esc(o)}</option>`).join('')}</select>`:k==='T'?`<textarea id="${i}" data-f="${f}">${val}</textarea>`:`<input id="${i}" data-f="${f}" value="${val}" autocomplete="off"${typeof t.x[f]==='number'?' inputmode="decimal"':''}>`)+'</label>'}).join('');calc()}
+ $('form').innerHTML=t.f.filter(x=>x[2]!=='X').map(([f,l,k])=>{const i=`${id}-${f}`,val=esc(V[f]??'');return `<label class="${k==='T'||k==='w'?'w':''}" for="${i}">${esc(l)}`+(Array.isArray(k)?`<select id="${i}" data-f="${f}">${k.map(o=>`<option${esc(o)===val?' selected':''}>${esc(o)}</option>`).join('')}</select>`:k==='T'?`<textarea id="${i}" data-f="${f}">${val}</textarea>`:`<input id="${i}" data-f="${f}" value="${val}" autocomplete="off"${k==='D'?' type="date"':k==='H:'?' type="time"':''}${typeof t.x[f]==='number'?' inputmode="decimal"':''}>`)+'</label>'}).join('');calc()}
 $('form').onsubmit=e=>e.preventDefault();
 $('form').oninput=e=>{const f=e.target.dataset.f;if(f){V[f]=e.target.value;calc();save()}};
-$('clear').onclick=()=>{for(const [f,,k] of t.f)V[f]=Array.isArray(k)?k[0]:'';draw();save()};
+$('clear').onclick=()=>{for(const [f,,k] of t.f)V[f]=k==='X'?1:Array.isArray(k)?k[0]:'';draw();save()};
 $('ex').onclick=()=>{V={...t.x};draw();save()};
 $('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(t.nm+'\n\n'+$('out').innerText);b.textContent='Copié'}catch{b.textContent='Copie refusée : sélectionne le texte'}setTimeout(()=>b.textContent='Copier le texte',1800)};
 $('share').onclick=async e=>{const b=e.currentTarget,o=b.textContent,d={};for(const [f] of t.f)d[f]=V[f];
  const url=location.origin+location.pathname+'#r='+encodeURIComponent(JSON.stringify(d));
  try{if(navigator.share)await navigator.share({title:document.title,url});else{await navigator.clipboard.writeText(url);b.textContent='Lien copié';setTimeout(()=>b.textContent=o,1800)}}catch(x){if(x.name!=='AbortError'){b.textContent='Partage impossible ici';setTimeout(()=>b.textContent=o,1800)}}};
+if(t.btn){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=t.btn;b.onclick=()=>{V.s=Math.floor(Math.random()*1e9)+1;calc();save()};$('share').before(b);$('share').classList.add('two')}
+if(t.live){$('out').setAttribute('aria-live','off');setInterval(calc,1000)}
 draw();
 }

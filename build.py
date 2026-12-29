@@ -3,6 +3,28 @@ import html, json, pathlib
 BASE='https://petits-outils-fr.github.io/'
 R=pathlib.Path(__file__).parent; e=html.escape
 P=[
+('conges','ponts-2027-quels-jours-poser','Ponts 2027 : quels jours poser ?','Indique tes jours de congé : l’outil trouve les dates à poser pour avoir le plus de repos en 2027.',
+ [('Quels sont les jours fériés utiles en 2027 ?','Sept jours fériés sur onze tombent du lundi au vendredi. L’Ascension, le 6 mai, et l’Armistice, le 11 novembre, tombent un jeudi : un seul jour posé donne quatre jours de repos.'),
+  ('Comment l’outil choisit-il ?','Il compare toutes les périodes possibles de l’année et garde la combinaison qui donne le plus de jours de repos, sans dépasser ton solde. « Plusieurs ponts » cherche des pauses d’au moins 4 jours, « Longues vacances » d’au moins 9 jours.'),
+  ('À vérifier avec ton employeur','Les dates restent soumises à son accord. Les règles changent aussi si tu travailles le samedi ou en équipe.')]),
+('travail','prix-en-heures-de-travail','Combien d’heures de travail coûte cet achat ?','Transforme un prix en heures et en journées de travail avant de sortir ta carte.',
+ [('Pourquoi raisonner en heures ?','Un prix en euros reste abstrait. Le même prix en journées de travail aide à savoir si l’achat vaut l’effort.'),
+  ('Quel salaire indiquer ?','Ton salaire net, celui qui arrive sur ton compte. Tu peux aussi enlever tes charges fixes pour un résultat plus sévère.')]),
+('direct','salaire-en-direct','Combien gagnes-tu en ce moment ? Le compteur en direct','Regarde ton salaire avancer seconde après seconde pendant ta journée de travail.',
+ [('Comment est fait le calcul ?','Ton salaire mensuel est réparti sur tes heures de travail, puis sur la journée en cours, du début à la fin.'),
+  ('Le compteur s’arrête-t-il ?','Oui, à l’heure de fin que tu as choisie. Il repart le lendemain.')]),
+('jours','age-en-jours','Quel est ton âge en jours ?','Découvre ton âge en jours et la date de ton prochain cap : 10 000, 15 000 ou 20 000 jours.',
+ [('À quel âge a-t-on 10 000 jours ?','Un peu après 27 ans et 4 mois. C’est une occasion originale de fêter quelqu’un.'),
+  ('Une idée de cadeau','Calcule le cap d’un proche, note la date et envoie-lui le résultat le jour même.')]),
+('defi','defi-epargne-52-semaines','Défi épargne : atteindre ton objectif en 52 semaines','Choisis un objectif et un rythme : l’outil donne le montant à mettre de côté chaque semaine.',
+ [('Quel rythme choisir ?','Progressif : on commence petit et on augmente. Inversé : le plus dur est fait au début. Régulier : toujours le même montant.'),
+  ('Et si je rate une semaine ?','Répartis le montant manquant sur les semaines suivantes. Mieux vaut continuer avec moins que d’arrêter.')]),
+('rebours','compte-a-rebours','Compte à rebours avant un événement','Mariage, voyage ou anniversaire : combien de jours restent-ils ? Partage le compte à rebours avec tes proches.',
+ [('Le lien reste-t-il à jour ?','Oui. Le nombre de jours est recalculé à chaque ouverture du lien.'),
+  ('Que veut dire J-10 ?','Il reste dix jours avant l’événement. Le jour J est celui de l’événement.')]),
+('equipes','tirage-equipes','Tirage au sort d’équipes','Entre les prénoms, choisis le nombre d’équipes et lance le tirage. Le lien partagé montre le même résultat à tous.',
+ [('Le tirage est-il équitable ?','Les prénoms sont mélangés au hasard, puis répartis à tour de rôle. Les équipes ont donc la même taille, à une personne près.'),
+  ('Tout le monde voit-il le même résultat ?','Oui, si tu utilises le bouton de partage. Un nouveau tirage crée un nouveau lien.')]),
 ('annonce','verifier-annonce-occasion','Vérifier une annonce de moto ou voiture d’occasion','Colle le texte d’une annonce de moto ou de voiture : alertes, informations manquantes, frais à prévoir et questions à poser au vendeur.',
  [('Que regarder avant de se déplacer ?','Compare toujours trois choses : ce que l’annonce dit, ce qu’elle ne dit pas et ce que montrent les papiers. L’absence de factures ou de contrôle technique n’est pas une preuve de problème, mais c’est une question à poser avant de faire la route.'),
   ('Quels signes doivent alerter ?','Une demande d’argent avant la visite, un vendeur qui refuse d’envoyer la carte grise ou un prix très bas sans explication. Dans ces cas, ne verse rien.'),
@@ -38,6 +60,13 @@ P=[
 R1,R2,W,K,Y,G,B='#d0263a','#96152a','#ffffff','#2a1013','#ffb300','#1f8a70','#3f7fd0'
 def ic(x): return f'<svg viewBox="0 0 64 64" aria-hidden="true">{x}</svg>'
 I={
+'conges':ic(f'<circle cx="46" cy="16" r="11" fill="{Y}" stroke="{K}" stroke-width="3"/><path d="M3 50q14-9 29 0t29 0v10H3z" fill="{B}"/><path d="M22 50q-1-18 6-30" stroke="{K}" stroke-width="4" fill="none"/><path d="M28 20q-12-8-21 3 11-4 21-3zM28 20q-11 1-13 14 6-10 13-14zM28 20q12-7 19 5-10-5-19-5zM28 20q9 3 8 15-3-9-8-15z" fill="{G}"/>'),
+'travail':ic(f'<circle cx="27" cy="34" r="22" fill="{W}" stroke="{K}" stroke-width="4"/><path d="M27 20v14l9 6" fill="none" stroke="{R1}" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="48" r="12" fill="{Y}" stroke="{K}" stroke-width="3"/><path d="M54 43a6 6 0 1 0 0 10M43 47h8M43 51h7" fill="none" stroke="{K}" stroke-width="2.500"/>'),
+'direct':ic(f'<path d="M10 24h44v24q0 9-9 9H19q-9 0-9-9z" fill="{G}"/><path d="M10 24h44v8H10z" fill="#166b57"/><circle cx="32" cy="15" r="11" fill="{Y}" stroke="{K}" stroke-width="3"/><path d="M36 11a5 5 0 1 0 0 8M26 14h8M26 17h7" fill="none" stroke="{K}" stroke-width="2.200"/><path d="M20 46l8-8 6 5 11-9" fill="none" stroke="{W}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'),
+'jours':ic(f'<path d="M8 36h48v20H8z" fill="{R1}"/><path d="M8 36h48v7q-6 7-12 0-6 7-12 0-6 7-12 0-6 7-12 0z" fill="{W}"/><path d="M20 36V22M32 36V22M44 36V22" stroke="{B}" stroke-width="5"/><path d="M20 20q-5-5 0-11 5 6 0 11zM32 20q-5-5 0-11 5 6 0 11zM44 20q-5-5 0-11 5 6 0 11z" fill="{Y}" stroke="{K}" stroke-width="2"/>'),
+'defi':ic(f'<path d="M10 34q0-17 22-17 7 0 12 3l9-5v11q3 3 4 7h4v11h-5q-3 5-8 7v7H38v-5H27v5H17v-8q-7-5-7-16z" fill="#ff8fa0" stroke="{K}" stroke-width="3" stroke-linejoin="round"/><circle cx="46" cy="31" r="2.500" fill="{K}"/><path d="M24 25q7-3 14 0" stroke="{K}" stroke-width="3" fill="none"/><circle cx="30" cy="9" r="6" fill="{Y}" stroke="{K}" stroke-width="3"/>'),
+'rebours':ic(f'<path d="M14 7h36M14 57h36" stroke="{K}" stroke-width="6" stroke-linecap="round"/><path d="M18 9h28q0 14-11 23 11 9 11 23H18q0-14 11-23-11-9-11-23z" fill="{W}" stroke="{K}" stroke-width="3"/><path d="M23 19h18q-3 6-9 11-6-5-9-11zM21 54q2-9 11-13 9 4 11 13z" fill="{R1}"/>'),
+'equipes':ic(f'<rect x="6" y="20" width="34" height="34" rx="7" transform="rotate(-10 23 37)" fill="{R1}"/><g fill="{W}"><circle cx="15" cy="30" r="3.500"/><circle cx="23" cy="37" r="3.500"/><circle cx="31" cy="44" r="3.500"/></g><rect x="34" y="8" width="24" height="24" rx="5" transform="rotate(14 46 20)" fill="{B}"/><g fill="{W}"><circle cx="42" cy="15" r="3"/><circle cx="50" cy="25" r="3"/></g>'),
 'annonce':ic(f'<rect x="8" y="6" width="36" height="46" rx="5" fill="{W}" stroke="{K}" stroke-width="3"/><rect x="14" y="13" width="24" height="13" rx="2" fill="{Y}"/><path d="M14 33h20M14 40h12" stroke="{K}" stroke-width="3"/><circle cx="41" cy="40" r="11" fill="#cfe6ff" stroke="{R1}" stroke-width="5"/><path d="M49 48l9 10" stroke="{R2}" stroke-width="7" stroke-linecap="round"/>'),
 'cout':ic(f'<path d="M6 40l6-14q2-5 8-5h22q5 0 8 5l7 9q3 2 3 6v5H6z" fill="{R1}"/><path d="M17 34l4-8h10v8zM35 26h8l6 8H35z" fill="#cfe6ff"/><circle cx="19" cy="46" r="7" fill="{K}"/><circle cx="46" cy="46" r="7" fill="{K}"/><circle cx="19" cy="46" r="3" fill="{W}"/><circle cx="46" cy="46" r="3" fill="{W}"/>'),
 'plancher':ic(f'<path d="M7 9h25l26 26-22 22L7 32z" fill="{G}" stroke="{K}" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="20" r="4.500" fill="{W}"/><path d="M29 32l10 10M35 27l10 10" stroke="{W}" stroke-width="4" stroke-linecap="round"/>'),
@@ -62,7 +91,7 @@ HERO=f"""<svg viewBox="0 0 560 470" role="img" aria-label="Une boîte à outils 
 <rect x="250" y="300" width="70" height="54" rx="9" fill="{W}"/><rect x="250" y="336" width="70" height="18" rx="8" fill="#e3d5d7"/><path d="M269 326l11 11 21-22" fill="none" stroke="{G}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
 <g transform="rotate(14 452 352)"><path d="M420 318l22-20 50 0q8 0 8 8v74q0 8-8 8h-64q-8 0-8-8z" fill="{Y}"/><circle cx="446" cy="318" r="7" fill="{R2}"/><text x="460" y="364" text-anchor="middle" font-family="sans-serif" font-size="30" font-weight="800" fill="{K}">40€</text></g>
 </svg>"""
-CATS=[('acheter','Avant d’acheter',['annonce','cout']),('vendre','Pour vendre',['vendre','plancher','marge']),('compter','Pour compter',['abos','depenses','emploi']),('partir','Pour partir ou déménager',['trip','lieux'])]
+CATS=[('partager','À partager entre amis',['conges','direct','jours','travail','rebours','equipes']),('acheter','Avant d’acheter',['annonce','cout']),('vendre','Pour vendre',['vendre','plancher','marge']),('compter','Pour compter',['depenses','defi','abos','emploi']),('partir','Pour partir ou déménager',['trip','lieux'])]
 BY={p[0]:p for p in P}
 def head(t,d,url,ld=''):
     return f"""<!DOCTYPE html>
@@ -71,13 +100,13 @@ def head(t,d,url,ld=''):
 <meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Petits outils"><meta property="og:url" content="{BASE}{url}">
 <meta property="og:title" content="{e(t)}"><meta property="og:description" content="{e(d)}"><meta property="og:image" content="{BASE}partage.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffd23f"><link rel="icon" href="icone.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">{ld}</head><body>
-<header class="wrap top"><a class="logo" href="./">{LOGO}Petits outils</a><nav aria-label="Rubriques">{''.join(f'<a href="./#{c}">{n}</a>' for c,n in (('acheter','Acheter'),('vendre','Vendre'),('compter','Compter'),('partir','Partir')))}</nav></header>
+<header class="wrap top"><a class="logo" href="./">{LOGO}Petits outils</a><nav aria-label="Rubriques">{''.join(f'<a href="./#{c}">{n}</a>' for c,n in (('partager','À partager'),('acheter','Acheter'),('vendre','Vendre'),('compter','Compter'),('partir','Partir')))}</nav></header>
 """
 foot='<footer class="wrap"><a href="./">Tous les outils</a><a href="mentions.html">Mentions et vie privée</a></footer>'
 def card(p): return f'<li><a href="{p[1]}.html">{I[p[0]]}<span style="margin:0;color:inherit"><b>{e(p[2])}</b><span>{e(p[3])}</span></span></a></li>'
 def ld(o): return '<script type="application/ld+json">'+json.dumps(o,ensure_ascii=False).replace('<','\\u003c')+'</script>'
 for i,s,t,d,qs in P:
-    cat=next(c for c in CATS if i in c[2]); rel=[x for x in cat[2] if x!=i]; rel+=[x for x in ('annonce','depenses','cout','emploi') if x!=i and x not in rel]
+    cat=next(c for c in CATS if i in c[2]); rel=[x for x in cat[2] if x!=i]; rel+=[x for x in ('conges','travail','depenses') if x!=i and x not in rel]
     j=ld({'@context':'https://schema.org','@type':'WebApplication','name':t,'description':d,'url':BASE+s+'.html','inLanguage':'fr','applicationCategory':'UtilitiesApplication','operatingSystem':'Tous','offers':{'@type':'Offer','price':'0','priceCurrency':'EUR'}})
     (R/f'{s}.html').write_text(head(t,d,s+'.html',j)+f"""<main class="wrap"><div class="page"><div><h1>{e(t)}</h1><p>{e(d)}</p></div>{I[i]}</div>
 <div class="tool" data-tool="{i}"><div class="cols"><form id="form"></form><div id="out" aria-live="polite"></div></div>
@@ -88,9 +117,9 @@ for i,s,t,d,qs in P:
 <div class="more"><h2>Continuer avec</h2><ul class="list">{''.join(card(BY[x]) for x in rel[:3])}</ul></div></div></div>{foot}
 <script src="app.js"></script></body></html>
 """)
-T='Petits outils gratuits pour acheter, vendre et compter';D='Dix outils gratuits en français : vérifier une annonce d’occasion, calculer une marge, partager des dépenses, comparer deux emplois. Sans inscription.'
-FAQ=[('Est-ce vraiment gratuit ?','Oui. Les dix outils sont gratuits et sans inscription.'),('Que deviennent mes informations ?','Elles restent dans ton navigateur. Le site ne les reçoit pas. Seule exception : si tu partages un résultat, le lien contient tes saisies.'),('Puis-je faire confiance aux résultats ?','Les calculs sont simples et dépendent de ce que tu saisis. Pour une décision importante, vérifie les montants et demande l’avis d’un professionnel.'),('Ça marche sur téléphone ?','Oui, dans le navigateur, sans rien installer.')]
-(R/'index.html').write_text(head(T,D,'',ld({'@context':'https://schema.org','@type':'WebSite','name':'Petits outils','url':BASE,'inLanguage':'fr'}))+f"""<main><div class="wrap hero"><div><h1>Le bon calcul avant d’acheter, de vendre ou de partir</h1><p>Dix outils gratuits qui donnent une réponse claire en une minute.</p><a class="btn" href="verifier-annonce-occasion.html">Vérifier une annonce</a><a class="btn two" href="#outils">Voir les outils</a></div>{HERO}</div>
+T='Petits outils gratuits pour acheter, vendre et compter';D='Outils gratuits en français : ponts 2027, salaire en direct, âge en jours, dépenses entre amis, annonces d’occasion. Sans inscription.'
+FAQ=[('Est-ce vraiment gratuit ?','Oui. Tous les outils sont gratuits et sans inscription.'),('Que deviennent mes informations ?','Elles restent dans ton navigateur. Le site ne les reçoit pas. Seule exception : si tu partages un résultat, le lien contient tes saisies.'),('Puis-je faire confiance aux résultats ?','Les calculs sont simples et dépendent de ce que tu saisis. Pour une décision importante, vérifie les montants et demande l’avis d’un professionnel.'),('Ça marche sur téléphone ?','Oui, dans le navigateur, sans rien installer.')]
+(R/'index.html').write_text(head(T,D,'',ld({'@context':'https://schema.org','@type':'WebSite','name':'Petits outils','url':BASE,'inLanguage':'fr'}))+f"""<main><div class="wrap hero"><div><h1>Le bon calcul avant d’acheter, de vendre ou de partir</h1><p>{len(P)} outils gratuits qui donnent une réponse claire en une minute.</p><a class="btn" href="ponts-2027-quels-jours-poser.html">Mes ponts 2027</a><a class="btn two" href="#outils">Voir les outils</a></div>{HERO}</div>
 <div class="band" id="outils"><div class="wrap"><div class="find"><h2>De quoi as-tu besoin ?</h2><label for="q">Chercher un outil<input id="q" type="search" placeholder="moto, prix, voyage…" autocomplete="off"></label></div><p id="none" hidden>Aucun outil ne correspond. Essaie un mot plus court.</p>
 {''.join(f'<section class="cat" id="{c}"><h3>{e(n)}</h3><ul class="list">{"".join(card(BY[x]) for x in l)}</ul></section>' for c,n,l in CATS)}</div></div>
 <div class="wrap" style="padding-block:clamp(34px,5vw,60px)"><h2>Simple, du début à la fin</h2><ul class="steps"><li><b>Choisis</b>Un outil pour une question. Pas de menu compliqué.</li><li><b>Remplis</b>Un exemple est déjà affiché. Remplace-le par tes chiffres.</li><li><b>Partage</b>Envoie le résultat à tes amis ou au vendeur, avec un simple lien.</li></ul></div>
